@@ -15,7 +15,7 @@
         h1{font-size:1.6rem;font-weight:600;margin:0 0 16px;letter-spacing:-.02em}
         h2{font-size:1rem;font-weight:600;margin:0 0 12px}
         p{margin:0}
-        .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+        .panel{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
         .shared{margin-bottom:14px}
         .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 14px}
         .tabs{display:inline-flex;gap:4px;margin:18px 0 14px;padding:4px;background:var(--tint);border-radius:999px}
@@ -23,14 +23,14 @@
         .tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
         button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
         .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:14px;align-items:start}
-        @media (max-width:760px){.cols{grid-template-columns:1fr}}
-        label{display:block;font-size:.88rem;color:var(--muted)}
-        .f{display:flex;align-items:center;margin-top:4px;border:1px solid transparent;border-radius:10px;background:var(--tint)}
+        @media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+        label{display:block;font-size:.88rem;color:var(--muted);margin-bottom:4px}
+        .grid>div{display:flex;flex-direction:column}.f{display:flex;align-items:center;margin-top:auto;border:1px solid transparent;border-radius:10px;background:var(--tint)}
         .f:focus-within{border-color:var(--accent)}
         .f input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1rem;padding:7px 8px}
         .f span{padding:0 9px;color:var(--muted);font-size:.85rem;white-space:nowrap}
-        .inputs .grid{grid-template-columns:1fr 1fr}
-        @media (max-width:420px){.inputs .grid{grid-template-columns:1fr}}
+        .inputs .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+        @media (max-width:520px){.inputs .grid{grid-template-columns:minmax(0,1fr)}.head .big{font-size:1.8rem}}
         .head{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:6px}
         .head .big{font-size:2.2rem;font-weight:600;letter-spacing:-.025em;line-height:1.15}
         .head .lab{color:var(--muted);font-size:.9rem}
@@ -58,6 +58,7 @@
         .md dd{margin:2px 0 0;color:var(--muted);font-size:.93rem}
         .md .close{margin-top:20px;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;padding:9px 22px;border-radius:999px;cursor:pointer}
         [hidden]{display:none!important}
+        @media (max-width:520px){table{font-size:.8rem}th,td{white-space:normal;padding:5px 4px}}
     </style>
 </head>
 
@@ -66,7 +67,7 @@
         <h1>Break-even calculators</h1>
 
         <section class="panel shared" aria-labelledby="h-cost">
-            <h2 id="h-cost">Cost of one unit in India (used by both models)</h2>
+            <h2 id="h-cost">Unit cost and market (used by both models)</h2>
             <div class="grid" id="shared"></div>
             <div class="row" style="margin-top:8px"><span>Landed cost per unit</span><b id="landed">—</b></div>
         </section>
@@ -102,8 +103,9 @@
             </div>
         </section>
 
-        <p class="foot">Profit here is before tax, interest and working capital. Selling: profit = units × (price − landed cost − extra cost per unit) − fixed cost. Rental: the pool is trips × days out ÷ 365 × spare factor, and each unit in the pool costs depreciation,
-            calibration and expected loss every year. Duty is charged on CIF value, so freight raises it. Enter that in the allowance if you know it.</p>
+        <p class="foot">Profit here is before tax, interest and working capital. Landed cost = supplier price × exchange rate × (1 + duty) × (1 + allowance). Selling: profit = units × (price − landed cost − extra cost per unit) − fixed cost; units the market gives =
+            trips × share × loss per trip. Rental: the pool is trips × days out ÷ 365 × spare factor, and each unit in the pool costs depreciation, calibration and expected loss every year. Duty is charged on CIF value, so freight raises it. Enter that
+            in the allowance if you know it.</p>
     </main>
     <div class="ov" id="ov" hidden>
         <div class="md" role="dialog" aria-modal="true" aria-labelledby="md-t">
@@ -120,9 +122,9 @@
         function num(x,d){if(x==null||!isFinite(x))return"—";return x.toLocaleString("en-IN",{maximumFractionDigits:d==null?0:d})}
         function pct(x){return isFinite(x)?num(x*100,1)+"%":"—"}
         var F={
-        shared:[["supplier","Supplier price to us","USD",900,1],["fx","Exchange rate","₹ per USD",92.84,.01],["duty","Import duty we cannot reclaim","%",16.5,.25],["alloc","Freight, clearance, other","% of landed",5,.5]],
-        sell:[["s_price","Sale price per unit","₹",150000,1000],["s_units","Units sold per year","units",100,1],["s_fixed","Fixed cost per year","₹ lakh",50,1],["s_var","Extra cost per unit sold (calibration, warranty, commission)","₹",0,100],["s_setup","One-time setup cost","₹ lakh",0,1],["s_years","Horizon","years",3,1],["s_margin","Target margin after unit costs","%",30,1]],
-        rent:[["r_trips","Trips a year in the market","trips",700,10],["r_share","Our share of trips","%",20,1],["r_rent","Rent per trip","₹",5000,100],["r_cycle","Days a unit is out per trip","days",45,1],["r_spare","Spare factor (units owned per unit in use)","×",1.5,.1],["r_life","Useful life","years",5,1],["r_cal","Calibration and upkeep per unit per year","₹",0,500],["r_loss","Units lost or written off per year","% of pool",3,.5],["r_var","Handling, courier, reporting per trip","₹",0,100],["r_fixed","Fixed cost per year","₹ lakh",40,1]]
+        shared:[["supplier","Supplier price to us","USD",900,1],["fx","Exchange rate","₹ per USD",92.84,.01],["duty","Import duty we cannot reclaim","%",16.5,.25],["alloc","Freight, clearance, other (added after duty)","% added",5,.5],["r_trips","Recorder trips a year in the market (one unit on one shipment)","trips",700,10],["r_share","Our share of trips","%",20,1]],
+        sell:[["s_price","Sale price per unit","₹",150000,1000],["s_units","Units sold per year","units",100,1],["s_fixed","Fixed cost per year","₹ lakh",50,1],["s_var","Extra cost per unit sold (calibration, warranty, commission)","₹",0,100],["s_setup","One-time setup cost","₹ lakh",0,1],["s_years","Horizon","years",3,1],["s_margin","Target margin after unit costs","%",30,1],["s_loss","Recorders replaced per trip (lost on each shipment)","%",25,1]],
+        rent:[["r_rent","Rent per trip","₹",5000,100],["r_cycle","Days a unit is out per trip","days",45,1],["r_spare","Spare factor (units owned per unit in use)","×",1.5,.1],["r_life","Useful life","years",5,1],["r_cal","Calibration and upkeep per unit per year","₹",0,500],["r_loss","Units lost or written off per year","% of pool",3,.5],["r_var","Handling, courier, reporting per trip","₹",0,100],["r_fixed","Fixed cost per year","₹ lakh",40,1]]
         };
         function build(id,list){var h="";list.forEach(function(f){h+='<div><label for="'+f[0]+'">'+f[1]+'</label><div class="f"><input id="'+f[0]+'" type="number" inputmode="decimal" step="any" value="'+f[3]+'"><span>'+f[2]+'</span></div></div>'});$(id).innerHTML=h}
         build("shared",F.shared);build("sell-in",F.sell);build("rent-in",F.rent);
@@ -134,15 +136,19 @@
         function sell(){
         var L=landed(),S=n("s_price"),U=n("s_units"),Fx=n("s_fixed")*1e5,v=n("s_var"),setup=n("s_setup")*1e5,yrs=n("s_years"),tm=n("s_margin")/100;
         var c=S-L-v,profit=U*c-Fx,beU=c>0?Fx/c:null,beS=U>0?L+v+Fx/U:null;
+        var dm=n("r_trips")*n("r_share")/100*n("s_loss")/100,tn=beU!=null&&dm>0?beU/(n("r_share")/100*n("s_loss")/100):null;
         var allowed=S*(1-tm)-v,k=n("fx")*(1+n("duty")/100)*(1+n("alloc")/100),ceil=allowed>0&&k>0?allowed/k:null;
         var h=head("Annual profit at "+num(U)+" units",profit);
         h+=row("Contribution per unit",inr(c)+" ("+pct(S>0?c/S:NaN)+" of price)");
         h+=row("Break-even units per year",beU==null?"Not reachable":num(Math.ceil(beU)));
+        h+=row("Units the market gives at this share",num(dm,1));
+        h+=row("Market trips needed to break even",tn==null?"—":num(Math.ceil(tn)));
         h+=row("Break-even revenue",beU==null?"—":inr(beU*S));
         h+=row("Break-even sale price at "+num(U)+" units",beS==null?"—":inr(beS));
         h+=row("Profit over "+num(yrs)+" years, after setup",inr(profit*yrs-setup));
         h+=row("Highest supplier price for a "+num(tm*100)+"% margin",ceil==null?"—":"USD "+num(ceil));
         if(c<=0)h+='<p class="warn">Price does not cover landed cost plus unit costs. No volume breaks even.</p>';
+        if(U>dm)h+='<p class="warn">Units sold are more than the market gives at this share and loss rate.</p>';
         h+='<div class="sec"><h2>Break-even units at other sale prices</h2><div class="tw"><table><tr><th>Sale price</th><th>Contribution</th><th>Break-even units</th><th>Profit at '+num(U)+' units</th></tr>';
         [.6,.8,1,1.2,1.4].forEach(function(m){var p=S*m,cc=p-L-v;h+="<tr><td>"+inr(p)+"</td><td>"+inr(cc)+"</td><td>"+(cc>0?num(Math.ceil(Fx/cc)):"—")+"</td><td class=\""+(U*cc-Fx<0?"neg":"pos")+"\">"+inr(U*cc-Fx)+"</td></tr>"});
         h+="</table></div></div>";
@@ -180,7 +186,7 @@
         
         var tabs=[["t-sell","p-sell"],["t-rent","p-rent"]];
         tabs.forEach(function(t){$(t[0]).addEventListener("click",function(){tabs.forEach(function(x){var on=x[0]===t[0];$(x[0]).setAttribute("aria-selected",on);$(x[1]).hidden=!on})})});
-        var G={sell:[["Sale price per unit","What the buyer pays for one unit, before GST."],["Units sold per year","How many units you expect to sell in a year."],["Fixed cost per year","Costs that stay the same whatever you sell: salaries, travel, demo units, overhead. Enter in ₹ lakh."],["Extra cost per unit sold","Costs on each unit beyond its landed cost, such as calibration, warranty or sales commission."],["One-time setup cost","Money spent once before the first sale, such as registration and adviser fees. Taken off the multi-year profit once. Enter in ₹ lakh."],["Horizon","Number of years used for the cumulative profit figure."],["Target margin after unit costs","The share of the sale price you want to keep after landed cost and extra cost. It sets the highest supplier price shown in the results."]],rent:[["Trips a year in the market","How many times a unit travels with a shipment in a year. One trip is one unit on one shipment, from dispatch to return."],["Our share of trips","The part of those trips that you rent out. Your trips = market trips × share."],["Rent per trip","What you charge for one trip."],["Days a unit is out per trip","Days from dispatch until the unit is back and ready again."],["Spare factor","Units owned for every unit out at one time. It covers repair, calibration and transit gaps. Pool size = your trips × days out ÷ 365 × spare factor."],["Useful life","Years before a unit is replaced. Yearly depreciation = landed cost ÷ life."],["Calibration and upkeep per unit per year","Yearly cost to calibrate and maintain one unit in the pool."],["Units lost or written off per year","Share of the pool lost or scrapped each year. Yearly cost = pool × this % × landed cost."],["Handling, courier, reporting per trip","Cost on each trip: sending and receiving the unit, and preparing the data report."],["Fixed cost per year","Costs that stay the same whatever the number of trips. Enter in ₹ lakh."]]};
+        var G={sell:[["Sale price per unit","What the buyer pays for one unit, before GST."],["Units sold per year","How many units you expect to sell in a year."],["Fixed cost per year","Costs that stay the same whatever you sell: salaries, travel, demo units, overhead. Enter in ₹ lakh."],["Extra cost per unit sold","Costs on each unit beyond its landed cost, such as calibration, warranty or sales commission."],["One-time setup cost","Money spent once before the first sale, such as registration and adviser fees. Taken off the multi-year profit once. Enter in ₹ lakh."],["Horizon","Number of years used for the cumulative profit figure."],["Target margin after unit costs","The share of the sale price you want to keep after landed cost and extra cost. It sets the highest supplier price shown in the results."],["Recorders replaced per trip","Share of recorders lost on each shipment, so replacement sales a year = market trips × our share × this %. Market trips and share are in the top panel."]],rent:[["Rent per trip","What you charge for one trip."],["Days a unit is out per trip","Days from dispatch until the unit is back and ready again."],["Spare factor","Units owned for every unit out at one time. It covers repair, calibration and transit gaps. Pool size = your trips × days out ÷ 365 × spare factor."],["Useful life","Years before a unit is replaced. Yearly depreciation = landed cost ÷ life."],["Calibration and upkeep per unit per year","Yearly cost to calibrate and maintain one unit in the pool."],["Units lost or written off per year","Share of the pool lost or scrapped each year. Yearly cost = pool × this % × landed cost."],["Handling, courier, reporting per trip","Cost on each trip: sending and receiving the unit, and preparing the data report."],["Fixed cost per year","Costs that stay the same whatever the number of trips. Enter in ₹ lakh."]]};
         var last=null;
         function openG(k,btn){last=btn;$("md-t").textContent=(k==="sell"?"Selling":"Rental")+" inputs";var h="";G[k].forEach(function(g){h+="<dt>"+g[0]+"</dt><dd>"+g[1]+"</dd>"});$("md-b").innerHTML=h;$("ov").hidden=false;$("md-x").focus()}
         function closeG(){$("ov").hidden=true;if(last)last.focus()}
